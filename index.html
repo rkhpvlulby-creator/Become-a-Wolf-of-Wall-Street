@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Become a wolf of wall street</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f8fafc;
+      color: #1e293b;
+      padding-bottom: 48px;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #fde047;
+      box-shadow: 0 2px 10px rgba(234, 179, 8, 0.08);
+      z-index: 10;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    #money {
+      margin: 2px 0 0;
+      font-size: 1.5rem;
+      color: #ca8a04;
+    }
+
+    .stats {
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+      font-size: 0.85rem;
+      color: #334155;
+      gap: 4px;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Banner de noticia del mercado */
+    .news-banner {
+      background: #fef9c3;
+      border: 1px solid #facc15;
+      color: #713f12;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .news-banner.bull {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #14532d;
+    }
+
+    .news-banner.bear {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #7f1d1d;
+    }
+
+    /* Zona principal de clic con Bitcoin */
+    .click-zone {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #fef08a;
+      border-radius: 16px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.12);
+      overflow: hidden;
+    }
+
+    #btc-btn {
+      width: 122px;
+      height: 122px;
+      border-radius: 50%;
+      border: 4px solid #facc15;
+      background: linear-gradient(145deg, #fde047, #eab308);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(234, 179, 8, 0.35);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    #btc-btn:active {
+      transform: scale(0.91);
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.25);
+    }
+
+    .btc-symbol {
+      font-size: 3.6rem;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 2px 4px rgba(133, 77, 14, 0.25);
+    }
+
+    .click-hint {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #854d0e;
+      background: #fef9c3;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #fde047;
+    }
+
+    .sub-hint {
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Números flotantes */
+    .float-gain {
+      position: absolute;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #ca8a04;
+      text-shadow: 0 1px 2px #ffffff;
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 5;
+    }
+
+    .float-gain.crit {
+      font-size: 1.3rem;
+      color: #d97706;
+      background: #fef08a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -66px) scale(1.12);
+      }
+    }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #fef08a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #854d0e;
+    }
+
+    .market-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .market-header h2 {
+      margin: 0;
+    }
+
+    .qty-selector {
+      display: flex;
+      gap: 4px;
+    }
+
+    .qty-selector button {
+      background: #fefce8;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-selector button.active {
+      background: #facc15;
+      color: #422006;
+      border-color: #eab308;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: #fffdf5;
+      border: 1px solid #fef08a;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stock-card {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .stock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stock-info h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+
+    .stock-info p {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .pnl-line {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    canvas.sparkline {
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #fde047;
+    }
+
+    .stock-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button.action-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .buy-btn {
+      background: #facc15;
+      color: #422006;
+      border: 1px solid #eab308;
+    }
+
+    .sell-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    .upgrade-btn {
+      background: #facc15;
+      color: #422006;
+      border: 1px solid #eab308;
+      min-width: 112px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Logros */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .ach-item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #fef08a;
+      background: #fffdf5;
+      font-size: 0.78rem;
+    }
+
+    .ach-item.unlocked {
+      background: #fef9c3;
+      border-color: #eab308;
+    }
+
+    .ach-item strong {
+      display: block;
+      color: #422006;
+      margin-bottom: 2px;
+    }
+
+    .ach-item span {
+      color: #64748b;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #64748b;
+      padding: 4px 2px;
+    }
+
+    .reset-btn {
+      background: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Toast de logro */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #422006;
+      color: #fef08a;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 30;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div>
+      <span class="label">Capital disponible</span>
+      <h1 id="money">$0.00</h1>
+    </div>
+    <div class="stats">
+      <span>Por clic: <strong id="cpc">$1.00</strong></span>
+      <span>Patrimonio: <strong id="net-worth">$0.00</strong></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Noticia del mercado -->
+    <div id="news-banner" class="news-banner">
+      <span>📰</span>
+      <span id="news-text">Mercado estable: esperando movimientos de capital.</span>
+    </div>
+
+    <!-- Zona principal de clic con Bitcoin -->
+    <section class="click-zone" id="click-zone">
+      <button id="btc-btn" aria-label="Generar capital con Bitcoin">
+        <span class="btc-symbol">₿</span>
+      </button>
+      <div class="click-hint" id="earn-label">Toca el Bitcoin (+$1.00)</div>
+      <div class="sub-hint">12% de probabilidad de Bloque Crítico (x3)</div>
+    </section>
+
+    <!-- Mejoras de clic -->
+    <section class="panel">
+      <h2>Mejoras de Ingreso</h2>
+      <div id="upgrades-list" class="list"></div>
+    </section>
+
+    <!-- Bolsa de inversiones -->
+    <section class="panel">
+      <div class="market-header">
+        <h2>Bolsa de Valores</h2>
+        <div class="qty-selector" id="qty-selector">
+          <button data-qty="1" class="active">1x</button>
+          <button data-qty="5">5x</button>
+          <button data-qty="10">10x</button>
+          <button data-qty="max">MAX</button>
+        </div>
+      </div>
+      <div id="stocks-list" class="list"></div>
+    </section>
+
+    <!-- Logros -->
+    <section class="panel">
+      <h2>Logros &amp; Hitos</h2>
+      <div id="achievements-list" class="achievements-grid"></div>
+    </section>
+
+    <div class="footer-actions">
+      <span id="total-clicks-label">Clics totales: 0</span>
+      <button class="reset-btn" id="reset-btn">Reiniciar partida</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" style="display: none;"></div>
+
+  <script>
+    const SAVE_KEY = "tycoon_save_v3";
+
+    function createInitialState() {
+      return {
+        money: 50,
+        clickPower: 1,
+        totalClicks: 0,
+        buyQty: 1,
+        news: {
+          text: "Mercado estable: esperando movimientos de capital.",
+          type: ""
+        },
+        upgrades: [
+          { id: "u1", name: "Mouse Ergonómico", bonus: 1, cost: 25, count: 0 },
+          { id: "u2", name: "Segundo Monitor", bonus: 5, cost: 150, count: 0 },
+          { id: "u3", name: "Bot de Operaciones", bonus: 25, cost: 800, count: 0 },
+          { id: "u4", name: "Algoritmo Cuántico", bonus: 120, cost: 4500, count: 0 }
+        ],
+        stocks: [
+          {
+            id: "s1",
+            ticker: "FOOD",
+            name: "AgroSur S.A.",
+            price: 20,
+            volatility: 0.06,
+            owned: 0,
+            avgCost: 0,
+            history: [19, 19.5, 20.2, 19.8, 20]
+          },
+          {
+            id: "s2",
+            ticker: "ENER",
+            name: "SolAndes Energía",
+            price: 45,
+            volatility: 0.09,
+            owned: 0,
+            avgCost: 0,
+            history: [42, 44, 43.5, 45.2, 45]
+          },
+          {
+            id: "s3",
+            ticker: "TECH",
+            name: "Apple",
+            price: 65,
+            volatility: 0.11,
+            owned: 0,
+            avgCost: 0,
+            history: [62, 64, 63, 66, 65]
+          },
+          {
+            id: "s4",
+            ticker: "TECH",
+            name: "NVDIA",
+            price: 85,
+            volatility: 0.14,
+            owned: 0,
+            avgCost: 0,
+            history: [80, 82, 79, 84, 85]
+          },
+          {
+            id: "s5",
+            ticker: "HLTH",
+            name: "BioSalud Labs",
+            price: 140,
+            volatility: 0.19,
+            owned: 0,
+            avgCost: 0,
+            history: [132, 138, 135, 142, 140]
+          },
+          {
+            id: "s6",
+            ticker: "CRYP",
+            name: "Ethereum",
+            price: 240,
+            volatility: 0.28,
+            owned: 0,
+            avgCost: 0,
+            history: [210, 250, 225, 260, 240]
+          }
+        ],
+        unlockedAchievements: []
+      };
+    }
+
+    let state = createInitialState();
+
+    const achievements = [
+      { id: "a1", title: "Primeros Satoshis", desc: "Haz 25 clics", reward: 25, check: (s) => s.totalClicks >= 25 },
+      { id: "a2", title: "Inversor Novato", desc: "Ten 10 acciones en total", reward: 100, check: (s) => s.stocks.reduce((a, x) => a + x.owned, 0) >= 10 },
+      { id: "a3", title: "Mano Rápida", desc: "Haz 200 clics", reward: 250, check: (s) => s.totalClicks >= 200 },
+      { id: "a4", title: "Cartera Diversificada", desc: "Ten acciones en 4+ empresas", reward: 500, check: (s) => s.stocks.filter((x) => x.owned > 0).length >= 4 },
+      { id: "a5", title: "Capital de $5,000", desc: "Alcanza $5,000 de patrimonio", reward: 750, check: (s, nw) => nw >= 5000 },
+      { id: "a6", title: "Magnate de Bolsa", desc: "Alcanza $25,000 de patrimonio", reward: 2500, check: (s, nw) => nw >= 25000 }
+    ];
+
+    const marketEvents = [
+      { ticker: "FOOD", mult: 1.18, type: "bull", msg: "Récord de exportación agrícola: AgroSur S.A. sube un 18%." },
+      { ticker: "FOOD", mult: 0.85, type: "bear", msg: "Sequía regional afecta cultivos: AgroSur S.A. cae un 15%." },
+      { ticker: "ENER", mult: 1.21, type: "bull", msg: "Nuevo parque solar conectado a la red: SolAndes Energía sube un 21%." },
+      { ticker: "ENER", mult: 0.84, type: "bear", msg: "Mantención extendida en plantas: SolAndes Energía cae un 16%." },
+      { ticker: "LOGI", mult: 1.20, type: "bull", msg: "Mayor flujo en rutas comerciales: CargaGlobal sube un 20%." },
+      { ticker: "LOGI", mult: 0.83, type: "bear", msg: "Congestión portuaria retrasa envíos: CargaGlobal cae un 17%." },
+      { ticker: "TECH", mult: 1.24, type: "bull", msg: "Lanzamiento de nuevo chip: NovaTech Corp sube un 24%." },
+      { ticker: "TECH", mult: 0.82, type: "bear", msg: "Retraso en entregas de hardware: NovaTech Corp baja un 18%." },
+      { ticker: "HLTH", mult: 1.28, type: "bull", msg: "Avance clínico aprobado: BioSalud Labs sube un 28%." },
+      { ticker: "HLTH", mult: 0.80, type: "bear", msg: "Revisión regulatoria retrasa ensayo: BioSalud Labs cae un 20%." },
+      { ticker: "CRYP", mult: 1.35, type: "bull", msg: "Fuerte entrada de capital institucional: QuantumCoin salta un 35%." },
+      { ticker: "CRYP", mult: 0.75, type: "bear", msg: "Toma de ganancias en el mercado cripto: QuantumCoin cae un 25%." }
+    ];
+
+    function loadGame() {
+      const saved = localStorage.getItem(SAVE_KEY);
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        const base = createInitialState();
+        state = {
+          ...base,
+          ...parsed,
+          news: parsed.news || base.news,
+          upgrades: base.upgrades.map((u, i) => ({ ...u, ...(parsed.upgrades?.[i] || {}) })),
+          stocks: base.stocks.map((s, i) => ({ ...s, ...(parsed.stocks?.[i] || {}) })),
+          unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : []
+        };
+      } catch (e) {
+        console.error("Error cargando partida", e);
+      }
+    }
+
+    function saveGame() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function formatMoney(n) {
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getNetWorth() {
+      const portfolioValue = state.stocks.reduce((acc, s) => acc + s.owned * s.price, 0);
+      return state.money + portfolioValue;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 2400);
+    }
+
+    function checkAchievements() {
+      const nw = getNetWorth();
+      achievements.forEach((ach) => {
+        if (!state.unlockedAchievements.includes(ach.id) && ach.check(state, nw)) {
+          state.unlockedAchievements.push(ach.id);
+          state.money += ach.reward;
+          showToast(`🏆 ${ach.title} (+${formatMoney(ach.reward)})`);
+        }
+      });
+    }
+
+    function getEffectiveQty(stock) {
+      if (state.buyQty === "max") {
+        return Math.max(1, Math.floor(state.money / stock.price));
+      }
+      return state.buyQty;
+    }
+
+    function spawnFloatingGain(amount, clientX, clientY, isCrit = false) {
+      const zone = document.getElementById("click-zone");
+      const rect = zone.getBoundingClientRect();
+      const el = document.createElement("span");
+      el.className = `float-gain ${isCrit ? "crit" : ""}`.trim();
+      el.textContent = isCrit ? `⚡ CRÍTICO +${formatMoney(amount)}` : `+${formatMoney(amount)}`;
+
+      const x = clientX ? clientX - rect.left : rect.width / 2;
+      const y = clientY ? clientY - rect.top : rect.height / 2;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+
+      zone.appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+
+    function drawChart(canvas, history) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (history.length < 2) return;
+
+      const min = Math.min(...history);
+      const max = Math.max(...history);
+      const range = max - min || 1;
+      const pad = 6;
+
+      const isUp = history[history.length - 1] >= history[history.length - 2];
+      ctx.strokeStyle = isUp ? "#16a34a" : "#dc2626";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+
+      history.forEach((val, idx) => {
+        const x = pad + (idx / (history.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((val - min) / range) * (h - pad * 2);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.stroke();
+    }
+
+    function render() {
+      checkAchievements();
+
+      const nw = getNetWorth();
+      document.getElementById("money").textContent = formatMoney(state.money);
+      document.getElementById("cpc").textContent = formatMoney(state.clickPower);
+      document.getElementById("earn-label").textContent = `Toca el Bitcoin (+${formatMoney(state.clickPower)})`;
+      document.getElementById("net-worth").textContent = formatMoney(nw);
+      document.getElementById("total-clicks-label").textContent = `Clics totales: ${state.totalClicks}`;
+
+      const banner = document.getElementById("news-banner");
+      banner.className = `news-banner ${state.news.type || ""}`.trim();
+      document.getElementById("news-text").textContent = state.news.text;
+
+      // Renderizar mejoras
+      const upgContainer = document.getElementById("upgrades-list");
+      upgContainer.innerHTML = "";
+      state.upgrades.forEach((u) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="stock-info">
+            <h3>${u.name} (Nv. ${u.count})</h3>
+            <p>+${formatMoney(u.bonus)} por clic</p>
+          </div>
+          <button class="action-btn upgrade-btn" ${state.money < u.cost ? "disabled" : ""}>
+            ${formatMoney(u.cost)}
+          </button>
+        `;
+        card.querySelector("button").onclick = () => buyUpgrade(u);
+        upgContainer.appendChild(card);
+      });
+
+      // Renderizar empresas y gráficos
+      const stockContainer = document.getElementById("stocks-list");
+      stockContainer.innerHTML = "";
+      state.stocks.forEach((s) => {
+        const prev = s.history[s.history.length - 2] ?? s.price;
+        const diffPct = (((s.price - prev) / prev) * 100).toFixed(1);
+        const sign = diffPct >= 0 ? "+" : "";
+        const color = diffPct >= 0 ? "#16a34a" : "#dc2626";
+
+        const qty = getEffectiveQty(s);
+        const totalCost = qty * s.price;
+        const sellQty = state.buyQty === "max" ? s.owned : Math.min(state.buyQty, s.owned);
+
+        let pnlHtml = "";
+        if (s.owned > 0 && s.avgCost > 0) {
+          const pnl = (s.price - s.avgCost) * s.owned;
+          const pnlColor = pnl >= 0 ? "#16a34a" : "#dc2626";
+          const pnlSign = pnl >= 0 ? "+" : "";
+          pnlHtml = `
+            <div class="pnl-line">
+              Prom: ${formatMoney(s.avgCost)} · P&amp;L:
+              <span style="color:${pnlColor}">${pnlSign}${formatMoney(pnl)}</span>
+            </div>
+          `;
+        }
+
+        const card = document.createElement("div");
+        card.className = "card stock-card";
+        card.innerHTML = `
+          <div class="stock-top">
+            <div class="stock-info">
+              <h3>${s.ticker} · ${s.name}</h3>
+              <p>
+                Precio: <strong>${formatMoney(s.price)}</strong>
+                <span style="color:${color}">(${sign}${diffPct}%)</span> · Tienes: <strong>${s.owned}</strong>
+              </p>
+              ${pnlHtml}
+            </div>
+            <canvas class="sparkline" width="110" height="44"></canvas>
+          </div>
+          <div class="stock-actions">
+            <button class="action-btn buy-btn" ${state.money < totalCost ? "disabled" : ""}>
+              Comprar ${qty} (${formatMoney(totalCost)})
+            </button>
+            <button class="action-btn sell-btn" ${s.owned === 0 ? "disabled" : ""}>
+              Vender ${sellQty || 1}
+            </button>
+          </div>
+        `;
+
+        drawChart(card.querySelector("canvas"), s.history);
+        card.querySelector(".buy-btn").onclick = () => buyStock(s, qty);
+        card.querySelector(".sell-btn").onclick = () => sellStock(s, sellQty || 1);
+        stockContainer.appendChild(card);
+      });
+
+      // Renderizar logros
+      const achContainer = document.getElementById("achievements-list");
+      achContainer.innerHTML = "";
+      achievements.forEach((ach) => {
+        const isUnlocked = state.unlockedAchievements.includes(ach.id);
+        const item = document.createElement("div");
+        item.className = `ach-item ${isUnlocked ? "unlocked" : ""}`.trim();
+        item.innerHTML = `
+          <strong>${isUnlocked ? "🏆" : "🔒"} ${ach.title}</strong>
+          <span>${ach.desc} · +${formatMoney(ach.reward)}</span>
+        `;
+        achContainer.appendChild(item);
+      });
+    }
+
+    function buyUpgrade(u) {
+      if (state.money < u.cost) return;
+      state.money -= u.cost;
+      u.count++;
+      state.clickPower += u.bonus;
+      u.cost = Math.round(u.cost * 1.45);
+      saveGame();
+      render();
+    }
+
+    function buyStock(s, qty) {
+      const cost = s.price * qty;
+      if (state.money < cost || qty <= 0) return;
+      const totalPrevCost = s.avgCost * s.owned;
+      s.owned += qty;
+      s.avgCost = (totalPrevCost + cost) / s.owned;
+      state.money -= cost;
+      saveGame();
+      render();
+    }
+
+    function sellStock(s, qty) {
+      if (s.owned < qty || qty <= 0) return;
+      state.money += s.price * qty;
+      s.owned -= qty;
+      if (s.owned === 0) s.avgCost = 0;
+      saveGame();
+      render();
+    }
+
+    let tickCount = 0;
+
+    function updateMarket() {
+      tickCount++;
+      let eventApplied = null;
+
+      if (tickCount % 4 === 0 && Math.random() < 0.6) {
+        eventApplied = marketEvents[Math.floor(Math.random() * marketEvents.length)];
+        state.news = { text: eventApplied.msg, type: eventApplied.type };
+      }
+
+      state.stocks.forEach((s) => {
+        const change = (Math.random() - 0.48) * s.volatility;
+        let nextPrice = s.price * (1 + change);
+
+        if (eventApplied && eventApplied.ticker === s.ticker) {
+          nextPrice *= eventApplied.mult;
+        }
+
+        s.price = Math.max(1, +nextPrice.toFixed(2));
+        s.history.push(s.price);
+        if (s.history.length > 20) s.history.shift();
+      });
+
+      saveGame();
+      render();
+    }
+
+    document.getElementById("btc-btn").addEventListener("click", (e) => {
+      state.totalClicks++;
+      const isCrit = Math.random() < 0.12;
+      const gain = isCrit ? state.clickPower * 3 : state.clickPower;
+      state.money += gain;
+      spawnFloatingGain(gain, e.clientX, e.clientY, isCrit);
+      saveGame();
+      render();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      localStorage.removeItem(SAVE_KEY);
+      state = createInitialState();
+      render();
+      showToast("Partida reiniciada");
+    });
+
+    document.querySelectorAll("#qty-selector button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#qty-selector button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const val = btn.dataset.qty;
+        state.buyQty = val === "max" ? "max" : Number(val);
+        render();
+      };
+    });
+
+    loadGame();
+    render();
+    setInterval(updateMarket, 2500);
+  </script>
+</body>
+</html>
